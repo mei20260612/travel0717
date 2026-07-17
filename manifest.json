@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>探索大阪 | 關西的活力之都</title>
+
+    <!-- PWA: Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- PWA: 主題色（與瀏覽器網址列 / 狀態列同色） -->
+    <meta name="theme-color" content="#BC002D">
+    <meta name="background-color" content="#F9FAFB">
+    <meta name="description" content="探索大阪的熱門景點、必吃美食與實用交通資訊，開啟您的關西之旅。">
+
+    <!-- PWA: iOS Safari 支援 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="探索大阪">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <!-- PWA: 各尺寸圖示 -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+    <link rel="shortcut icon" href="icons/icon-192x192.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        japan: {
+                            red: '#BC002D', // 日本國旗紅
+                            dark: '#1F2937',
+                            light: '#F9FAFB',
+                            accent: '#F59E0B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂一些簡單的過渡動畫 */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .hero-pattern {
+            background-color: #1a1a1a;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://placehold.co/1920x1080/2c3e50/ffffff?text=Discover+Osaka');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-gray-50 antialiased selection:bg-japan-red selection:text-white">
+
+    <!-- 導航列 -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i class="fa-solid fa-torii-gate text-3xl text-japan-red mr-2"></i>
+                    <span class="font-black text-2xl tracking-wider text-white" id="nav-logo-text">OSAKA</span>
+                </div>
+
+                <!-- 桌面版選單 -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#about" class="text-white font-medium hover:text-japan-red transition nav-link">關於大阪</a>
+                    <a href="#attractions" class="text-white font-medium hover:text-japan-red transition nav-link">熱門景點</a>
+                    <a href="#food" class="text-white font-medium hover:text-japan-red transition nav-link">必吃美食</a>
+                    <a href="#transport" class="text-white font-medium hover:text-japan-red transition nav-link">交通資訊</a>
+                </div>
+
+                <!-- 手機版漢堡按鈕 -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-white hover:text-japan-red focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-xl absolute w-full left-0 top-full transition-all duration-300 origin-top">
+            <div class="px-4 pt-2 pb-6 space-y-2 text-center">
+                <a href="#about" class="block px-3 py-3 text-gray-800 font-medium hover:bg-gray-100 rounded-md mobile-link">關於大阪</a>
+                <a href="#attractions" class="block px-3 py-3 text-gray-800 font-medium hover:bg-gray-100 rounded-md mobile-link">熱門景點</a>
+                <a href="#food" class="block px-3 py-3 text-gray-800 font-medium hover:bg-gray-100 rounded-md mobile-link">必吃美食</a>
+                <a href="#transport" class="block px-3 py-3 text-gray-800 font-medium hover:bg-gray-100 rounded-md mobile-link">交通資訊</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄區塊 (首頁橫幅) -->
+    <header class="hero-pattern min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div class="text-center px-4 z-10 fade-in-up">
+            <h1 class="text-5xl md:text-7xl font-black text-white mb-6 tracking-tight">
+                探索 <span class="text-japan-red">大阪</span> 的魅力
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-200 mb-10 max-w-2xl mx-auto font-light">
+                日本的廚房，充滿熱情與活力的不夜城。<br class="hidden md:block">從歷史古蹟到絢麗霓虹，開啟您的關西之旅。
+            </p>
+            <a href="#attractions" class="inline-block bg-japan-red text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-red-700 transition-all shadow-lg hover:shadow-red-500/50 hover:-translate-y-1">
+                開始探索 <i class="fa-solid fa-arrow-down ml-2"></i>
+            </a>
+        </div>
+        <!-- 裝飾性漸層底部 -->
+        <div class="absolute bottom-0 w-full h-32 bg-gradient-to-t from-gray-50 to-transparent"></div>
+    </header>
+
+    <!-- 關於大阪 -->
+    <section id="about" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">天下廚房，熱情之都</h2>
+                <div class="w-24 h-1 bg-japan-red mx-auto mb-8 rounded-full"></div>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    大阪（Osaka）是日本關西地區的核心城市，以其獨特的幽默感、親切的居民和無與倫比的美食文化聞名於世。自古以來，大阪就被譽為「天下的廚房」，這裡不僅擁有豐富的歷史文化底蘊，如宏偉的大阪城，更擁有道頓堀、心齋橋等引領潮流的現代繁華商圈。無論您是美食家、歷史迷還是購物狂，大阪都能為您帶來難忘的體驗。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 熱門景點 -->
+    <section id="attractions" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-12">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">熱門必訪景點</h2>
+                    <p class="text-gray-500">體驗大阪的多元面貌</p>
+                </div>
+            </div>
+
+            <!-- 景點網格 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 景點卡片 1 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://placehold.co/800x600/2f4f4f/ffffff?text=Osaka+Castle" alt="大阪城" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-japan-red">歷史地標</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">大阪城 (Osaka Castle)</h3>
+                        <p class="text-gray-600 mb-4">日本三名城之一，宏偉的天守閣周圍被美麗的公園環繞，是春季賞櫻、秋季賞楓的絕佳去處。</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa-solid fa-location-dot mr-2"></i> 大阪市中央區
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 景點卡片 2 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://placehold.co/800x600/1a1a2e/ff0055?text=Dotonbori" alt="道頓堀" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-blue-600">購物美食</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">道頓堀 (Dotonbori)</h3>
+                        <p class="text-gray-600 mb-4">大阪活力的象徵，絢麗的霓虹燈看板（如著名的固力果跑跑人）與無數的街頭美食，越夜越美麗。</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa-solid fa-location-dot mr-2"></i> 大阪市中央區
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 景點卡片 3 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://placehold.co/800x600/4169e1/ffffff?text=USJ" alt="日本環球影城" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-yellow-600">主題樂園</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">日本環球影城 (USJ)</h3>
+                        <p class="text-gray-600 mb-4">世界級的主題樂園，擁有超級任天堂世界、哈利波特魔法世界等熱門園區，大人小孩都能盡情玩樂。</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa-solid fa-location-dot mr-2"></i> 大阪市此花區
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- 景點卡片 4 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group hidden lg:block">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://placehold.co/800x600/8b4513/ffffff?text=Shinsekai" alt="新世界" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">新世界 & 通天閣</h3>
+                        <p class="text-gray-600 mb-4">保留了濃厚的昭和時代復古風情，通天閣是這裡的地標，這裡更是品嚐平民美食「串炸」的聖地。</p>
+                    </div>
+                </div>
+
+                <!-- 景點卡片 5 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group hidden lg:block">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://placehold.co/800x600/556b2f/ffffff?text=Umeda+Sky+Bldg" alt="梅田藍天大廈" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">梅田藍天大廈</h3>
+                        <p class="text-gray-600 mb-4">充滿未來感的建築設計，頂部的空中庭園展望台可以360度俯瞰大阪市區的絕美夜景。</p>
+                    </div>
+                </div>
+
+                <!-- 景點卡片 6 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 group hidden lg:block">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://placehold.co/800x600/cd5c5c/ffffff?text=Kuromon+Market" alt="黑門市場" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">黑門市場</h3>
+                        <p class="text-gray-600 mb-4">有「大阪的廚房」之稱，長達600公尺的市場內充滿新鮮海鮮、和牛串燒與各種在地小吃。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 食倒大阪 (美食) -->
+    <section id="food" class="py-20 bg-gray-900 text-white relative overflow-hidden">
+        <!-- 裝飾背景 -->
+        <div class="absolute inset-0 opacity-10 bg-[url('https://placehold.co/1000x1000/000000/ffffff?text=Japanese+Pattern')] bg-repeat"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">食倒大阪 (食い倒れ)</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">大阪有句俗諺叫「京都人為衣服破產，大阪人為美食破產」。來到這裡，請準備好您的胃！</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 美食 1 -->
+                <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-japan-red transition-colors duration-300">
+                    <img src="https://placehold.co/400x300/ff8c00/ffffff?text=Takoyaki" alt="章魚燒" class="w-full h-48 object-cover rounded-xl mb-6">
+                    <h3 class="text-2xl font-bold mb-3 flex items-center">
+                        <span class="text-japan-accent mr-2"><i class="fa-solid fa-fire-burner"></i></span> 章魚燒
+                    </h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        來到大阪絕對不能錯過的靈魂小吃。外皮微酥、內餡軟糊，包裹著大塊章魚，淋上特製醬汁、美乃滋，撒上柴魚片與海苔粉，每一口都是熱騰騰的幸福。
+                    </p>
+                </div>
+
+                <!-- 美食 2 -->
+                <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-japan-red transition-colors duration-300">
+                    <img src="https://placehold.co/400x300/8b4513/ffffff?text=Okonomiyaki" alt="大阪燒" class="w-full h-48 object-cover rounded-xl mb-6">
+                    <h3 class="text-2xl font-bold mb-3 flex items-center">
+                        <span class="text-japan-accent mr-2"><i class="fa-solid fa-utensils"></i></span> 大阪燒 (御好燒)
+                    </h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        將高麗菜絲、麵糊、肉片、海鮮等豐富食材混合後，在鐵板上煎烤而成。在專門店裡，看著師傅在眼前俐落地翻炒，也是視覺與味覺的雙重饗宴。
+                    </p>
+                </div>
+
+                <!-- 美食 3 -->
+                <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-japan-red transition-colors duration-300">
+                    <img src="https://placehold.co/400x300/d2691e/ffffff?text=Kushikatsu" alt="串炸" class="w-full h-48 object-cover rounded-xl mb-6">
+                    <h3 class="text-2xl font-bold mb-3 flex items-center">
+                        <span class="text-japan-accent mr-2"><i class="fa-solid fa-drumstick-bite"></i></span> 串炸
+                    </h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        將肉類、蔬菜裹上麵衣炸至金黃酥脆的平民美食。新世界是串炸的大本營。請特別注意：<strong class="text-japan-red">醬汁嚴禁沾兩次！</strong> 這是必須遵守的在地禮儀。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 交通與實用資訊 -->
+    <section id="transport" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">實用旅遊資訊</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- 交通指南 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-6 text-2xl">
+                        <i class="fa-solid fa-train-subway"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">市區交通</h3>
+                    <p class="text-gray-600 mb-4">
+                        大阪的公共交通非常發達，主要依賴 <strong>Osaka Metro (大阪地下鐵)</strong> 和 <strong>JR西日本</strong>。
+                    </p>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mt-1 mr-3"></i>
+                            <span><strong>ICOCA 卡：</strong> 必備的交通電子票證，可用於搭車及便利商店購物。</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mt-1 mr-3"></i>
+                            <span><strong>大阪周遊卡 (Osaka Amazing Pass)：</strong> 適合行程緊湊的旅客，可無限次搭乘地鐵，並免費參觀超過40個熱門景點。</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mt-1 mr-3"></i>
+                            <span><strong>御堂筋線 (紅線)：</strong> 最重要的地鐵線，貫穿梅田、心齋橋、難波、天王寺等主要商圈。</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 氣候與最佳旅遊季 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="w-12 h-12 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center mb-6 text-2xl">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">最佳旅遊季節</h3>
+                    <p class="text-gray-600 mb-4">
+                        大阪四季分明，各個季節都有不同的魅力。
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b pb-2">
+                            <span class="font-bold text-pink-500">春季 (3-5月)</span>
+                            <span class="text-gray-600 text-sm">櫻花季，氣候溫和，為最熱門的旅遊季節。</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b pb-2">
+                            <span class="font-bold text-red-500">夏季 (6-8月)</span>
+                            <span class="text-gray-600 text-sm">炎熱潮濕，但有熱鬧的天神祭與煙火大會。</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b pb-2">
+                            <span class="font-bold text-orange-500">秋季 (9-11月)</span>
+                            <span class="text-gray-600 text-sm">涼爽舒適，11月中下旬為賞楓紅的最佳時機。</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-blue-500">冬季 (12-2月)</span>
+                            <span class="text-gray-600 text-sm">寒冷少雪，到處都有美麗的冬季點燈活動 (Illumination)。</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="bg-gray-900 text-white py-12 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fa-solid fa-torii-gate text-2xl text-japan-red mr-2"></i>
+                        <span class="font-black text-xl tracking-wider">OSAKA GUIDE</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        我們致力於提供最新、最實用的大阪旅遊資訊，幫助每一位旅人規劃出最完美的關西之旅。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">快速連結</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#about" class="hover:text-white transition">關於大阪</a></li>
+                        <li><a href="#attractions" class="hover:text-white transition">熱門景點</a></li>
+                        <li><a href="#food" class="hover:text-white transition">必吃美食</a></li>
+                        <li><a href="#transport" class="hover:text-white transition">交通資訊</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">關注我們</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-japan-red transition">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-japan-red transition">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-japan-red transition">
+                            <i class="fa-brands fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-sm text-gray-500">
+                &copy; 2024 大阪旅遊指南 (Demo Website). 版權所有. Designed with <i class="fa-solid fa-heart text-japan-red mx-1"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Navbar 滾動效果
+            const navbar = document.getElementById('navbar');
+            const navText = document.getElementById('nav-logo-text');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-white', 'shadow-md', 'py-2');
+                    navbar.classList.remove('py-4');
+                    navText.classList.remove('text-white');
+                    navText.classList.add('text-gray-900');
+                    navLinks.forEach(link => {
+                        link.classList.remove('text-white');
+                        link.classList.add('text-gray-700');
+                    });
+                    mobileBtn.classList.remove('text-white');
+                    mobileBtn.classList.add('text-gray-900');
+                } else {
+                    navbar.classList.remove('bg-white', 'shadow-md', 'py-2');
+                    navbar.classList.add('py-4');
+                    navText.classList.add('text-white');
+                    navText.classList.remove('text-gray-900');
+                    navLinks.forEach(link => {
+                        link.classList.add('text-white');
+                        link.classList.remove('text-gray-700');
+                    });
+                    mobileBtn.classList.add('text-white');
+                    mobileBtn.classList.remove('text-gray-900');
+                }
+            });
+
+            // 手機版選單切換
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+            
+            // 初始狀態確保隱藏
+            mobileMenu.style.transform = "scaleY(0)";
+            mobileMenu.style.opacity = "0";
+
+            mobileMenuBtn.addEventListener('click', () => {
+                const isHidden = mobileMenu.classList.contains('hidden');
+                
+                if (isHidden) {
+                    mobileMenu.classList.remove('hidden');
+                    // 些微延遲以觸發動畫
+                    setTimeout(() => {
+                        mobileMenu.style.transform = "scaleY(1)";
+                        mobileMenu.style.opacity = "1";
+                    }, 10);
+                } else {
+                    mobileMenu.style.transform = "scaleY(0)";
+                    mobileMenu.style.opacity = "0";
+                    setTimeout(() => {
+                        mobileMenu.classList.add('hidden');
+                    }, 300); // 對應 tailwind duration-300
+                }
+            });
+
+            // 點擊手機版連結後自動關閉選單
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.style.transform = "scaleY(0)";
+                    mobileMenu.style.opacity = "0";
+                    setTimeout(() => {
+                        mobileMenu.classList.add('hidden');
+                    }, 300);
+                });
+            });
+        });
+    </script>
+
+    <!-- PWA: 註冊 Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker
+                    .register('./sw.js')
+                    .then((registration) => {
+                        console.log('Service Worker 註冊成功，範圍：', registration.scope);
+
+                        // 偵測到新版本 Service Worker 時，提示使用者更新
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            if (!newWorker) return;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    console.log('發現新版本內容，重新整理頁面後即可套用。');
+                                }
+                            });
+                        });
+                    })
+                    .catch((error) => {
+                        console.error('Service Worker 註冊失敗：', error);
+                    });
+            });
+        }
+
+        // PWA: 監聽「加入主畫面」提示事件，可自訂安裝按鈕（此處僅示範記錄事件）
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredPrompt = event;
+            console.log('偵測到可安裝此 PWA，可於適當時機呼叫 deferredPrompt.prompt() 顯示安裝提示。');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+gen_icons.py
+------------
+產生「探索大阪」PWA 所需的各尺寸圖示 (icons/icon-*.png)。
+
+用法：
+    python3 gen_icons.py
+
+需求套件：
+    pip install pillow --break-system-packages
+"""
+
+import os
+import math
+from PIL import Image, ImageDraw
+
+# ---------------------------------------------------------------------------
+# 設定
+# ---------------------------------------------------------------------------
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
+
+# 需要輸出的尺寸（PWA manifest 常用尺寸）
+SIZES = [72, 96, 128, 144, 152, 180, 192, 384, 512]
+
+# 品牌配色（對應 index.html 中 tailwind.config 的 japan 色票）
+COLOR_RED = (188, 0, 45, 255)      # japan-red  #BC002D
+COLOR_DARK = (31, 41, 55, 255)     # japan-dark #1F2937
+COLOR_WHITE = (255, 255, 255, 255)
+
+
+def draw_torii(draw: ImageDraw.ImageDraw, size: int):
+    """在畫布上繪製一個簡化的「鳥居」圖案，白色線條，置中。"""
+    cx = size / 2
+    # 鳥居的關鍵比例（以 size 為基準）
+    pillar_w = size * 0.07
+    pillar_top = size * 0.30
+    pillar_bottom = size * 0.82
+    pillar_gap = size * 0.30  # 兩柱中心距離的一半
+
+    left_x = cx - pillar_gap
+    right_x = cx + pillar_gap
+
+    # 兩根柱子
+    draw.rectangle(
+        [left_x - pillar_w / 2, pillar_top, left_x + pillar_w / 2, pillar_bottom],
+        fill=COLOR_WHITE,
+    )
+    draw.rectangle(
+        [right_x - pillar_w / 2, pillar_top, right_x + pillar_w / 2, pillar_bottom],
+        fill=COLOR_WHITE,
+    )
+
+    # 頂部橫梁（笠木，稍微向外突出並帶弧度感 -> 用矩形＋兩端圓角模擬）
+    top_bar_h = size * 0.06
+    top_bar_y = pillar_top - top_bar_h * 1.6
+    overhang = size * 0.06
+    draw.rounded_rectangle(
+        [left_x - pillar_w * 1.6 - overhang, top_bar_y,
+         right_x + pillar_w * 1.6 + overhang, top_bar_y + top_bar_h],
+        radius=top_bar_h / 2,
+        fill=COLOR_WHITE,
+    )
+
+    # 第二道橫梁（島木，較細，貼於笠木下方）
+    second_bar_h = size * 0.035
+    second_bar_y = top_bar_y + top_bar_h + size * 0.02
+    draw.rectangle(
+        [left_x - pillar_w * 1.1, second_bar_y,
+         right_x + pillar_w * 1.1, second_bar_y + second_bar_h],
+        fill=COLOR_WHITE,
+    )
+
+    # 中間的額束（連接兩柱的短橫木）
+    mid_bar_h = size * 0.045
+    mid_bar_y = pillar_top + size * 0.12
+    draw.rectangle(
+        [left_x + pillar_w, mid_bar_y, right_x - pillar_w, mid_bar_y + mid_bar_h],
+        fill=COLOR_WHITE,
+    )
+
+
+def make_icon(size: int, maskable: bool = False) -> Image.Image:
+    """建立單一尺寸的圖示。maskable=True 時會留出安全邊界給 Android 遮罩使用。"""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    if maskable:
+        # maskable icon 需要把主要內容留在中間 80% 安全區內，背景需滿版鋪色
+        draw.rectangle([0, 0, size, size], fill=COLOR_RED)
+        margin = size * 0.10
+        inner = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        inner_draw = ImageDraw.Draw(inner)
+        # 內縮後再畫鳥居
+        scale = 1 - margin * 2 / size
+        tmp_size = int(size * scale)
+        tmp = Image.new("RGBA", (tmp_size, tmp_size), (0, 0, 0, 0))
+        draw_torii(ImageDraw.Draw(tmp), tmp_size)
+        img.paste(tmp, (int(margin), int(margin)), tmp)
+    else:
+        # 一般 icon：圓角矩形紅底 + 白色鳥居圖案
+        radius = size * 0.18
+        draw.rounded_rectangle([0, 0, size, size], radius=radius, fill=COLOR_RED)
+        draw_torii(draw, size)
+
+    return img
+
+
+def main():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    for size in SIZES:
+        icon = make_icon(size, maskable=False)
+        path = os.path.join(OUTPUT_DIR, f"icon-{size}x{size}.png")
+        icon.save(path, format="PNG")
+        print(f"已產生: {path}")
+
+    # 另外產生一張 512x512 的 maskable icon，供 Android 自適應圖示使用
+    maskable_icon = make_icon(512, maskable=True)
+    maskable_path = os.path.join(OUTPUT_DIR, "icon-maskable-512x512.png")
+    maskable_icon.save(maskable_path, format="PNG")
+    print(f"已產生: {maskable_path}")
+
+    # Apple Touch Icon (180x180 已包含在 SIZES 中，這裡再複製一份標準命名)
+    apple_icon = make_icon(180, maskable=False)
+    apple_path = os.path.join(OUTPUT_DIR, "apple-touch-icon.png")
+    apple_icon.save(apple_path, format="PNG")
+    print(f"已產生: {apple_path}")
+
+    print("\n所有圖示已產生完成！")
+
+
+if __name__ == "__main__":
+    main()
